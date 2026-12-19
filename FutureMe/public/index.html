@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="FutureMe – Step Into Your Future. Imagine your ideal future self, set personal goals, build daily habits, and receive AI-powered guidance."
+  />
+  <title>FutureMe – Step Into Your Future</title>
+
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- ES Module Import Map for Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- 3D Universe Background -->
+  <div class="universe-layer" aria-hidden="true">
+    <canvas id="universe-canvas"></canvas>
+
+    <!-- Fallback Visual if WebGL is Unavailable -->
+    <div id="universe-fallback" class="universe-fallback" hidden>
+      <div class="fallback-stars"></div>
+      <div class="fallback-nebula"></div>
+      <div class="fallback-portal">
+        <div class="fallback-portal-ring"></div>
+        <div class="fallback-portal-core"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warp Transition Overlay -->
+  <div id="warp-overlay" class="warp-overlay" aria-hidden="true">
+    <div class="warp-ring"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="site-header" id="site-header">
+    <nav class="navbar container" aria-label="Primary Navigation">
+      <a href="#hero" class="brand" aria-label="FutureMe Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="futureme-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#d946ef" />
+              </linearGradient>
+            </defs>
+            <circle cx="18" cy="18" r="15" stroke="url(#futureme-grad)" stroke-width="2" stroke-opacity="0.85" />
+            <circle cx="18" cy="18" r="9.5" stroke="url(#futureme-grad)" stroke-width="1.5" stroke-dasharray="4 3" />
+            <circle cx="18" cy="18" r="4" fill="url(#futureme-grad)" />
+          </svg>
+        </span>
+        <span class="brand-text">Future<span class="brand-accent">Me</span></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="#hero" class="nav-link" data-nav-view="landing">Universe</a></li>
+          <li><a href="#features" class="nav-link" data-nav-view="landing">Experience</a></li>
+          <li><a href="#portal" class="nav-link" data-nav-view="landing">Portal</a></li>
+          <li id="nav-dashboard-item" hidden>
+            <button type="button" class="nav-link nav-link-btn" id="nav-dashboard-btn">Dashboard</button>
+          </li>
+        </ul>
+        <div class="nav-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="nav-cta-btn" data-action="enter-portal">
+            Get Started
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content">
+    <div id="landing-view">
+    <!-- Hero / Landing Section -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>FutureMe &bull; Step Into Your Future</span>
+          </div>
+
+          <h1 class="hero-title">YOUR FUTURE IS WAITING.</h1>
+
+          <p class="hero-subtitle">
+            Imagine the person you want to become. Build the habits, make the decisions and create the future you deserve.
+          </p>
+
+          <div class="hero-cta">
+            <button type="button" class="btn btn-primary btn-lg" id="get-started-btn" data-action="enter-portal">
+              <span>Get Started</span>
+              <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+            <a href="#features" class="btn btn-glass btn-lg" id="explore-future-btn">
+              Explore Your Future
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <button type="button" class="portal-hint-btn" id="portal-hint-btn" data-action="enter-portal">
+              <span class="hint-icon" aria-hidden="true">&#10022;</span>
+              <span>Click the glowing portal in 3D space to enter</span>
+            </button>
+            <p class="scene-status" id="scene-status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- Right column leaves breathing room for the 3D central portal on desktop -->
+        <div class="hero-portal-spacer" aria-hidden="true">
+          <button
+            type="button"
+            class="portal-a11y-trigger"
+            id="portal-a11y-trigger"
+            data-action="enter-portal"
+            aria-label="Enter the FutureMe 3D Portal"
+          >
+            <span class="sr-only">Enter the FutureMe Portal</span>
+          </button>
+        </div>
+      </div>
+
+      <a href="#features" class="scroll-cue" aria-label="Scroll to explore features">
+        <span class="scroll-cue-line"></span>
+        <span class="scroll-cue-text">Scroll</span>
+      </a>
+    </section>
+
+    <!-- Experience Preview Section -->
+    <section id="features" class="features-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">The Universe</span>
+          <h2 class="section-title">Design Your Next Evolution</h2>
+          <p class="section-description">
+            Every goal you set, habit you complete, and letter you seal expands your personal universe.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">&#9672;</div>
+            <h3>Future Self Creator</h3>
+            <p>Define your 5-year vision, dream career, ideal lifestyle, and core ambitions in an immersive onboarding flow.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">&#9733;</div>
+            <h3>Goal Builder</h3>
+            <p>Turn bold ambitions into structured milestones across Career, Finance, Health, Education, and Lifestyle.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">&#9889;</div>
+            <h3>Daily Habit Tracker</h3>
+            <p>Build unstoppable momentum with daily streaks, XP points, achievement levels, and weekly insights.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">&#10023;</div>
+            <h3>AI Future Coach</h3>
+            <p>Receive personalized action plans, obstacle strategies, and daily encouragement from your AI growth guide.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">&#9993;</div>
+            <h3>Letter to Future Self</h3>
+            <p>Write a time-locked message to the person you are becoming and unlock it on a meaningful future date.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">&#10038;</div>
+            <h3>Progress Universe</h3>
+            <p>Watch your 3D universe evolve as completed goals and habits unlock new celestial milestones and badges.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portal Gateway Callout -->
+    <section id="portal" class="portal-section">
+      <div class="container">
+        <div class="glass-card portal-banner reveal">
+          <div class="portal-banner-copy">
+            <span class="section-tag">Portal Ready</span>
+            <h2>Step Through the Gateway</h2>
+            <p>
+              Interact with the floating crystals in the 3D cosmos or activate the central portal to begin shaping your FutureMe profile.
+            </p>
+          </div>
+          <div class="portal-banner-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-action="enter-portal">
+              Activate Portal
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- Future Self Creator (Onboarding View) -->
+    <section id="onboarding-view" class="workspace-section" aria-labelledby="onboarding-title" hidden>
+      <div class="container workspace-container">
+        <div class="glass-card wizard-card">
+          <div class="wizard-header">
+            <div>
+              <span class="section-tag">Future Self Creator</span>
+              <h1 id="onboarding-title" class="wizard-title">Create Your Future Self</h1>
+              <p class="wizard-subtitle">
+                Take a moment to imagine the person you are becoming. You can edit these answers anytime.
+              </p>
+            </div>
+            <div class="wizard-header-actions">
+              <button type="button" class="btn btn-glass btn-sm" id="load-demo-btn">
+                Load Demo Profile
+              </button>
+              <button type="button" class="btn btn-glass btn-sm" id="onboarding-cancel-btn" hidden>
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div class="wizard-progress" aria-label="Onboarding progress">
+            <div class="wizard-steps-dots">
+              <span class="wizard-step-dot is-active">1. Identity &amp; Lifestyle</span>
+              <span class="wizard-step-dot">2. Ambitions &amp; Health</span>
+              <span class="wizard-step-dot">3. Skills &amp; 5-Year Vision</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="wizard-progress-fill" style="width: 33.33%"></div>
+            </div>
+          </div>
+
+          <div id="onboarding-error" class="form-error-banner" role="alert" hidden></div>
+
+          <form id="onboarding-form" novalidate>
+            <!-- Step 1 -->
+            <div class="wizard-step" data-step="0">
+              <div class="form-group">
+                <label for="fs-name">What is your name?</label>
+                <input
+                  type="text"
+                  id="fs-name"
+                  name="name"
+                  placeholder="e.g., Maya"
+                  autocomplete="given-name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="fs-career">What is your dream career?</label>
+                <input
+                  type="text"
+                  id="fs-career"
+                  name="dreamCareer"
+                  placeholder="e.g., Creative Director, AI Engineer, Independent Founder"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="fs-lifestyle">Describe your ideal lifestyle</label>
+                <textarea
+                  id="fs-lifestyle"
+                  name="idealLifestyle"
+                  rows="3"
+                  placeholder="Where do you live? How do your mornings and workdays feel?"
+                  required
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="wizard-step" data-step="1" hidden>
+              <div class="form-group">
+                <label for="fs-ambitions">What are your personal ambitions?</label>
+                <textarea
+                  type="text"
+                  id="fs-ambitions"
+                  name="personalAmbitions"
+                  rows="3"
+                  placeholder="Impact you want to make, projects you want to build, or milestones to reach..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="fs-finance">What are your financial goals?</label>
+                <input
+                  type="text"
+                  id="fs-finance"
+                  name="financialGoals"
+                  placeholder="e.g., Debt-free, 12-month emergency fund, $120k/year"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="fs-health">What are your health and fitness goals?</label>
+                <input
+                  type="text"
+                  id="fs-health"
+                  name="healthGoals"
+                  placeholder="e.g., Strength train 4x/week, run 10k, consistent sleep"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="wizard-step" data-step="2" hidden>
+              <div class="form-group">
+                <label for="fs-skills">Which skills do you want to develop?</label>
+                <input
+                  type="text"
+                  id="fs-skills"
+                  name="skills"
+                  placeholder="e.g., Public speaking, coding, leadership, Spanish"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="fs-vision">Where do you imagine yourself in five years?</label>
+                <textarea
+                  id="fs-vision"
+                  name="fiveYearVision"
+                  rows="4"
+                  placeholder="Paint a vivid picture of your life five years from today..."
+                  required
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="wizard-footer">
+              <button type="button" class="btn btn-glass" id="wizard-prev-btn" hidden>
+                &larr; Back
+              </button>
+              <div class="wizard-footer-right">
+                <button type="button" class="btn btn-primary" id="wizard-next-btn">
+                  Continue &rarr;
+                </button>
+                <button type="submit" class="btn btn-primary" id="wizard-submit-btn" hidden>
+                  Enter My Future &rarr;
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personal Dashboard View -->
+    <section id="dashboard-view" class="workspace-section" aria-labelledby="dashboard-welcome" hidden>
+      <div class="container workspace-container">
+        <!-- Welcome Banner -->
+        <div class="glass-card dash-welcome-card">
+          <div class="dash-welcome-copy">
+            <div class="eyebrow-pill">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span id="dash-level-badge">Level 1 &bull; Dreamer</span>
+            </div>
+            <h1 id="dashboard-welcome" class="dash-welcome-title">
+              Welcome to your future. Your journey starts today.
+            </h1>
+            <p class="dash-motivation">
+              <span class="motivation-label">Daily Signal:</span>
+              <span id="dashboard-motivation"></span>
+            </p>
+          </div>
+          <div class="dash-welcome-actions">
+            <button type="button" class="btn btn-glass btn-sm" id="back-universe-btn">
+              Universe Landing
+            </button>
+            <button type="button" class="btn btn-glass btn-sm" id="reset-demo-btn">
+              Reset Demo Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Key Stats Grid -->
+        <div class="dash-stats-grid">
+          <article class="glass-card stat-card">
+            <span class="stat-label">XP Points</span>
+            <strong class="stat-value" id="dash-xp">0 XP</strong>
+          </article>
+          <article class="glass-card stat-card">
+            <span class="stat-label">Current Streak</span>
+            <strong class="stat-value" id="dash-streak">0 days</strong>
+          </article>
+          <article class="glass-card stat-card">
+            <span class="stat-label">Active Goals</span>
+            <strong class="stat-value" id="dash-active-goals-count">0</strong>
+          </article>
+          <article class="glass-card stat-card">
+            <span class="stat-label">Completed Goals</span>
+            <strong class="stat-value" id="dash-completed-goals-count">0</strong>
+          </article>
+          <article class="glass-card stat-card">
+            <span class="stat-label">Daily Habits</span>
+            <strong class="stat-value" id="dash-habits-count">0</strong>
+          </article>
+        </div>
+
+        <!-- Progress Bars Row -->
+        <div class="dash-progress-grid">
+          <article class="glass-card progress-card">
+            <div class="progress-card-head">
+              <h2>Achievement Level Progress</h2>
+              <span id="dash-level-progress-label" class="progress-meta">0 / 150 XP</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="dash-level-progress-bar" style="width: 0%"></div>
+            </div>
+          </article>
+
+          <article class="glass-card progress-card">
+            <div class="progress-card-head">
+              <h2>Overall Journey Progress</h2>
+              <span id="dash-overall-progress-label" class="progress-meta">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill progress-fill-alt" id="dash-overall-progress-bar" style="width: 0%"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Main Dashboard Content Grid -->
+        <div class="dash-main-grid">
+          <!-- Future Self Profile Card -->
+          <article class="glass-card dash-panel dash-profile-panel">
+            <div class="dash-panel-head">
+              <h2>Your Future Self Profile</h2>
+              <button type="button" class="btn btn-glass btn-sm" id="edit-profile-btn">
+                Edit Profile
+              </button>
+            </div>
+            <div id="dash-profile-grid" class="profile-grid"></div>
+          </article>
+
+          <!-- Side Column: Goals, Habits & Achievements -->
+          <div class="dash-side-stack">
+            <article class="glass-card dash-panel">
+              <div class="dash-panel-head">
+                <h2>Active Goals</h2>
+                <span class="pill-tag">Phase 3: Goal Builder</span>
+              </div>
+              <div id="dash-goals-preview" class="preview-list"></div>
+            </article>
+
+            <article class="glass-card dash-panel">
+              <div class="dash-panel-head">
+                <h2>Daily Habits</h2>
+                <span class="pill-tag">Phase 3: Habit Tracker</span>
+              </div>
+              <div id="dash-habits-preview" class="preview-list"></div>
+            </article>
+
+            <article class="glass-card dash-panel">
+              <div class="dash-panel-head">
+                <h2>Unlocked Achievements</h2>
+              </div>
+              <div id="dash-achievements-list" class="achievements-wrap"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">FutureMe &mdash; Step Into Your Future</p>
+      <p class="footer-note">Interactive 3D Experience &bull; Future Self &amp; Personal Dashboard</p>
+    </div>
+  </footer>
+
+  <!-- Application Scripts -->
+  <script type="module" src="js/scene3d.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

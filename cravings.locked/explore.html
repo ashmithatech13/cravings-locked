@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive Map & Place Explorer across Tamil Nadu and Kerala – CRAVINGS LOCKED." />
+  <title>Explore Places &amp; Map – CRAVINGS LOCKED.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-badge" aria-hidden="true">CL</span>
+        <span>CRAVINGS <span class="brand-accent">LOCKED.</span></span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="discover.html" class="nav-link">Discover</a></li>
+          <li><a href="explore.html" class="nav-link is-active">Explore Places</a></li>
+          <li><a href="food.html" class="nav-link">Food</a></li>
+          <li><a href="hangouts.html" class="nav-link">Hangouts</a></li>
+          <li><a href="favourites.html" class="nav-link">Favourites</a></li>
+        </ul>
+        <span id="nav-mood-pill" class="nav-mood-pill" hidden></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-tag">Interactive Cartography</span>
+        <h1 class="section-title">Explore Tamil Nadu &amp; Kerala</h1>
+        <p class="section-subtitle">
+          Browse spots on the OpenStreetMap canvas, uncover Hidden Gems, or search across all 52 districts.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:28px;">
+      <div class="container">
+        <div class="glass-card filter-bar">
+          <div class="field-group">
+            <label for="explore-search">Search Places</label>
+            <input type="search" id="explore-search" class="field-input" placeholder="Search city, beach, cafe, waterfall..." />
+          </div>
+          <div class="field-group">
+            <label for="explore-state">State</label>
+            <select id="explore-state" class="field-select">
+              <option value="">Tamil Nadu &amp; Kerala</option>
+              <option value="Tamil Nadu">Tamil Nadu (38 districts)</option>
+              <option value="Kerala">Kerala (14 districts)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="explore-district">District</label>
+            <select id="explore-district" class="field-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="explore-type">Type</label>
+            <select id="explore-type" class="field-select">
+              <option value="">Food &amp; Hangouts</option>
+              <option value="food">Food Only</option>
+              <option value="hangout">Hangouts Only</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-glass" id="explore-gems-btn" aria-pressed="false">
+              💎 Hidden Gems Only
+            </button>
+          </div>
+        </div>
+
+        <!-- Map + Sidebar -->
+        <div class="map-layout" style="margin-bottom:36px;">
+          <div id="explore-map" class="map-container"></div>
+          <div class="map-sidebar" id="explore-sidebar"></div>
+        </div>
+
+        <h2 class="section-title" style="font-size:1.5rem;margin-bottom:18px;">All Matching Places</h2>
+        <div class="cards-grid" id="explore-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><strong>CRAVINGS LOCKED.</strong><p class="footer-note">Interactive Map &bull; Leaflet + OpenStreetMap</p></div>
+      <p class="footer-note">Only verified public landmark coordinates are plotted on the map; sample venues omit fabricated coordinates.</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { initSharedChrome, createPlaceCard, openPlaceModal, escapeHtml } from './js/app.js';
+    import { PLACES_DATA } from './js/places-data.js';
+    import { populateDistrictSelect } from './js/locations.js';
+    import { filterPlaces } from './js/filters.js';
+    import { initInteractiveMap, updateMapMarkers, focusMapOnPlace } from './js/map.js';
+
+    initSharedChrome();
+
+    const searchEl = document.getElementById('explore-search');
+    const stateEl = document.getElementById('explore-state');
+    const districtEl = document.getElementById('explore-district');
+    const typeEl = document.getElementById('explore-type');
+    const gemsBtn = document.getElementById('explore-gems-btn');
+    const sidebarEl = document.getElementById('explore-sidebar');
+    const gridEl = document.getElementById('explore-grid');
+
+    let hiddenGemsOnly = false;
+    const urlQuery = new URLSearchParams(window.location.search).get('q');
+    if (urlQuery) searchEl.value = urlQuery;
+
+    populateDistrictSelect(districtEl, '');
+    initInteractiveMap('explore-map', PLACES_DATA, (place) => openPlaceModal(place));
+
+    function render() {
+      const results = filterPlaces(PLACES_DATA, {
+        query: searchEl.value,
+        state: stateEl.value,
+        district: districtEl.value,
+        type: typeEl.value,
+        hiddenGemsOnly,
+      });
+
+      updateMapMarkers(results, (place) => openPlaceModal(place));
+
+      sidebarEl.innerHTML = '';
+      if (results.length === 0) {
+        sidebarEl.innerHTML = '<div class="empty-state">No places matched these filters.</div>';
+      } else {
+        results.forEach((place) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'glass-card choice-btn';
+          item.innerHTML = `
+            <strong>${escapeHtml(place.name)}</strong><br />
+            <span style="font-size:0.82rem;color:var(--text-secondary);">
+              ${escapeHtml(place.category)} &bull; ${escapeHtml(place.district)}, ${escapeHtml(place.state)}
+            </span>
+          `;
+          item.addEventListener('click', () => {
+            if (Array.isArray(place.coordinates)) {
+              focusMapOnPlace(place);
+            } else {
+              openPlaceModal(place);
+            }
+          });
+          sidebarEl.appendChild(item);
+        });
+      }
+
+      gridEl.innerHTML = '';
+      if (results.length === 0) {
+        gridEl.innerHTML = '<div class="empty-state">Try clearing a filter to see more Tamil Nadu &amp; Kerala spots.</div>';
+      } else {
+        results.forEach((place) => gridEl.appendChild(createPlaceCard(place)));
+      }
+    }
+
+    stateEl.addEventListener('change', () => {
+      populateDistrictSelect(districtEl, stateEl.value);
+      render();
+    });
+
+    gemsBtn.addEventListener('click', () => {
+      hiddenGemsOnly = !hiddenGemsOnly;
+      gemsBtn.setAttribute('aria-pressed', String(hiddenGemsOnly));
+      gemsBtn.classList.toggle('is-selected', hiddenGemsOnly);
+      render();
+    });
+
+    [searchEl, districtEl, typeEl].forEach((el) => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    render();
+  </script>
+</body>
+</html>

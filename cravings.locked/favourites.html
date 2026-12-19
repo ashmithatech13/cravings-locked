@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Your saved favourites, recently explored spots, and mood history – CRAVINGS LOCKED." />
+  <title>Favourites &amp; Dashboard – CRAVINGS LOCKED.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-badge" aria-hidden="true">CL</span>
+        <span>CRAVINGS <span class="brand-accent">LOCKED.</span></span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="discover.html" class="nav-link">Discover</a></li>
+          <li><a href="explore.html" class="nav-link">Explore Places</a></li>
+          <li><a href="food.html" class="nav-link">Food</a></li>
+          <li><a href="hangouts.html" class="nav-link">Hangouts</a></li>
+          <li><a href="favourites.html" class="nav-link is-active">Favourites</a></li>
+        </ul>
+        <span id="nav-mood-pill" class="nav-mood-pill" hidden></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <span class="section-tag">Personal Dashboard</span>
+            <h1 class="section-title">Favourites &amp; Mood History</h1>
+            <p class="section-subtitle">
+              Saved locally in your browser using LocalStorage—no account required.
+            </p>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="clear-data-btn">
+            Clear Saved Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:32px;">
+      <div class="container">
+        <h2 class="section-title" style="font-size:1.5rem;margin-bottom:16px;">Saved Favourites</h2>
+        <div class="cards-grid" id="favs-grid" style="margin-bottom:44px;"></div>
+
+        <h2 class="section-title" style="font-size:1.5rem;margin-bottom:16px;">Recently Explored</h2>
+        <div class="cards-grid" id="recent-grid" style="margin-bottom:44px;"></div>
+
+        <h2 class="section-title" style="font-size:1.5rem;margin-bottom:16px;">Previous Mood Selections</h2>
+        <div id="mood-history-list" style="display:grid;gap:12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><strong>CRAVINGS LOCKED.</strong><p class="footer-note">Favourites &amp; LocalStorage Persistence</p></div>
+      <p class="footer-note">Your saved spots and mood preferences stay on your device.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSharedChrome, createPlaceCard, showToast, escapeHtml } from './js/app.js';
+    import { PLACES_DATA } from './js/places-data.js';
+    import { getMoodById, applyMoodTheme } from './js/moods.js';
+    import { loadAppData, savePreferences, clearAppData } from './js/storage.js';
+
+    initSharedChrome();
+
+    const favsGrid = document.getElementById('favs-grid');
+    const recentGrid = document.getElementById('recent-grid');
+    const historyList = document.getElementById('mood-history-list');
+
+    function renderAll() {
+      const data = loadAppData();
+
+      // Favourites
+      const favPlaces = data.favourites
+        .map((id) => PLACES_DATA.find((p) => p.id === id))
+        .filter(Boolean);
+
+      favsGrid.innerHTML = '';
+      if (favPlaces.length === 0) {
+        favsGrid.innerHTML = `
+          <div class="empty-state">
+            You haven’t saved any spots yet. Click <strong>♡ Save</strong> on any food or hangout card to keep it here.
+          </div>`;
+      } else {
+        favPlaces.forEach((place) => favsGrid.appendChild(createPlaceCard(place)));
+      }
+
+      // Recently Explored
+      const recentPlaces = data.recentlyExplored
+        .map((id) => PLACES_DATA.find((p) => p.id === id))
+        .filter(Boolean);
+
+      recentGrid.innerHTML = '';
+      if (recentPlaces.length === 0) {
+        recentGrid.innerHTML = `
+          <div class="empty-state">
+            No recently viewed spots yet. Open <strong>View Details</strong> on any place to see it here.
+          </div>`;
+      } else {
+        recentPlaces.forEach((place) => recentGrid.appendChild(createPlaceCard(place)));
+      }
+
+      // Mood History
+      historyList.innerHTML = '';
+      if (!data.moodHistory || data.moodHistory.length === 0) {
+        historyList.innerHTML = `
+          <div class="empty-state">
+            No mood selections recorded yet. Visit <a href="discover.html" style="text-decoration:underline;">Discover</a> to find your vibe.
+          </div>`;
+      } else {
+        data.moodHistory.forEach((entry) => {
+          const moodNames = (entry.moods || [])
+            .map((id) => {
+              const m = getMoodById(id);
+              return m ? `${m.emoji} ${m.title}` : id;
+            })
+            .join(', ');
+
+          const card = document.createElement('div');
+          card.className = 'glass-card';
+          card.style.cssText = 'padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;';
+          card.innerHTML = `
+            <div>
+              <strong>${escapeHtml(moodNames)}</strong>
+              <p style="margin:4px 0 0;font-size:0.86rem;color:var(--text-secondary);">
+                ${escapeHtml(entry.district)} (${escapeHtml(entry.state)}) &bull; Budget: ${escapeHtml(entry.budget)} &bull; With: ${escapeHtml(entry.companion)}
+              </p>
+            </div>
+            <button type="button" class="btn btn-glass btn-sm">Re-apply Vibe</button>
+          `;
+          card.querySelector('button').addEventListener('click', () => {
+            if (entry.moods?.[0]) applyMoodTheme(entry.moods[0]);
+            savePreferences({
+              moods: entry.moods || [],
+              state: entry.state === 'All' ? '' : entry.state,
+              district: entry.district === 'All' ? '' : entry.district,
+            });
+            window.location.href = `discover.html?mood=${encodeURIComponent(entry.moods?.[0] || '')}`;
+          });
+          historyList.appendChild(card);
+        });
+      }
+    }
+
+    window.addEventListener('cravings:favourites-changed', renderAll);
+
+    document.getElementById('clear-data-btn').addEventListener('click', () => {
+      if (!window.confirm('Clear all saved favourites, recently explored spots, and mood history?')) return;
+      clearAppData();
+      showToast('Cleared all saved LocalStorage data.');
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

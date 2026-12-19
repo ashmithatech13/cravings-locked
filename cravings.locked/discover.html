@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Discover your vibe and get personalized food and hangout matches across Tamil Nadu and Kerala." />
+  <title>Discover Your Vibe – CRAVINGS LOCKED.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-badge" aria-hidden="true">CL</span>
+        <span>CRAVINGS <span class="brand-accent">LOCKED.</span></span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="discover.html" class="nav-link is-active">Discover</a></li>
+          <li><a href="explore.html" class="nav-link">Explore Places</a></li>
+          <li><a href="food.html" class="nav-link">Food</a></li>
+          <li><a href="hangouts.html" class="nav-link">Hangouts</a></li>
+          <li><a href="favourites.html" class="nav-link">Favourites</a></li>
+        </ul>
+        <span id="nav-mood-pill" class="nav-mood-pill" hidden></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <span class="section-tag">Mood Detection &amp; Discovery Engine</span>
+            <h1 class="section-title">What's your vibe today?</h1>
+            <p class="section-subtitle" id="atmosphere-subtitle">
+              Select a mood to transform the atmosphere, or enable Plan With Friends to blend multiple moods.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-glass btn-sm" id="group-mode-toggle" aria-pressed="false">
+              👯 Plan With Friends: Off
+            </button>
+            <button type="button" class="btn btn-glass btn-sm" id="discover-surprise-btn">
+              ✨ Surprise Me
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:32px;">
+      <div class="container">
+        <!-- Step Pills -->
+        <div class="wizard-steps-bar" aria-label="Discovery steps">
+          <span class="step-pill is-active" data-step-pill="0">1. Mood</span>
+          <span class="step-pill" data-step-pill="1">2. Location</span>
+          <span class="step-pill" data-step-pill="2">3. Budget &amp; Travel</span>
+          <span class="step-pill" data-step-pill="3">4. Companion &amp; Style</span>
+        </div>
+
+        <div id="discover-error" class="alert-banner" role="alert" hidden style="margin-bottom:18px;border-color:#f87171;color:#fecaca;"></div>
+
+        <!-- Step 1: Mood Selection -->
+        <div class="wizard-panel" data-step-panel="0">
+          <div class="moods-grid" id="moods-grid"></div>
+          <div style="margin-top:24px;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-primary" id="step0-next">Next: Choose Location &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 2: State & Searchable District -->
+        <div class="glass-card wizard-shell wizard-panel" data-step-panel="1" hidden>
+          <h2 class="section-title" style="font-size:1.5rem;margin-bottom:8px;">Where are you exploring?</h2>
+          <p class="section-subtitle" style="margin-bottom:18px;">
+            Covers all 38 districts of Tamil Nadu and all 14 districts of Kerala.
+          </p>
+
+          <div class="options-grid" id="state-options">
+            <button type="button" class="choice-btn" data-state="Tamil Nadu"><strong>Tamil Nadu</strong><br /><span style="font-size:0.82rem;color:var(--text-secondary);">38 districts</span></button>
+            <button type="button" class="choice-btn" data-state="Kerala"><strong>Kerala</strong><br /><span style="font-size:0.82rem;color:var(--text-secondary);">14 districts</span></button>
+            <button type="button" class="choice-btn" data-state=""><strong>Both States</strong><br /><span style="font-size:0.82rem;color:var(--text-secondary);">Tamil Nadu &amp; Kerala</span></button>
+          </div>
+
+          <div class="filter-bar" style="padding:0;margin-bottom:20px;background:transparent;border:none;">
+            <div class="field-group">
+              <label for="district-search">Search District or City</label>
+              <input type="search" id="district-search" class="field-input" placeholder="Type Chennai, Kochi, Kanyakumari, Wayanad..." />
+            </div>
+            <div class="field-group">
+              <label for="district-select">Select District</label>
+              <select id="district-select" class="field-select"></select>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <button type="button" class="btn btn-glass" data-prev-step="0">&larr; Back</button>
+            <button type="button" class="btn btn-primary" data-next-step="2">Next: Budget &amp; Travel &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Budget & Distance -->
+        <div class="glass-card wizard-shell wizard-panel" data-step-panel="2" hidden>
+          <h2 class="section-title" style="font-size:1.5rem;margin-bottom:8px;">What’s your budget?</h2>
+          <div class="options-grid" id="budget-options">
+            <button type="button" class="choice-btn" data-budget="under-200">Under ₹200</button>
+            <button type="button" class="choice-btn" data-budget="200-500">₹200–₹500</button>
+            <button type="button" class="choice-btn" data-budget="500-1000">₹500–₹1,000</button>
+            <button type="button" class="choice-btn" data-budget="1000-2000">₹1,000–₹2,000</button>
+            <button type="button" class="choice-btn" data-budget="2000+">₹2,000+</button>
+          </div>
+
+          <h2 class="section-title" style="font-size:1.35rem;margin:16px 0 8px;">How far are you willing to travel?</h2>
+          <div class="options-grid" id="distance-options">
+            <button type="button" class="choice-btn" data-distance="walking">Walking distance</button>
+            <button type="button" class="choice-btn" data-distance="5km">Within 5 km</button>
+            <button type="button" class="choice-btn" data-distance="10km">Within 10 km</button>
+            <button type="button" class="choice-btn" data-distance="25km">Within 25 km</button>
+            <button type="button" class="choice-btn" data-distance="any">Any distance</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <button type="button" class="btn btn-glass" data-prev-step="1">&larr; Back</button>
+            <button type="button" class="btn btn-primary" data-next-step="3">Next: Companion &amp; Style &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Companion & Experience -->
+        <div class="glass-card wizard-shell wizard-panel" data-step-panel="3" hidden>
+          <h2 class="section-title" style="font-size:1.5rem;margin-bottom:8px;">Who are you going with?</h2>
+          <div class="options-grid" id="companion-options">
+            <button type="button" class="choice-btn" data-companion="alone">🎧 Alone</button>
+            <button type="button" class="choice-btn" data-companion="friends">👯 Friends</button>
+            <button type="button" class="choice-btn" data-companion="family">👨‍👩‍👧‍👦 Family</button>
+            <button type="button" class="choice-btn" data-companion="partner">❤️ Partner</button>
+          </div>
+
+          <h2 class="section-title" style="font-size:1.35rem;margin:16px 0 8px;">What kind of experience do you prefer?</h2>
+          <div class="options-grid" id="experience-options">
+            <button type="button" class="choice-btn is-selected" data-experience="both">Food &amp; Hangouts</button>
+            <button type="button" class="choice-btn" data-experience="food">Food Only</button>
+            <button type="button" class="choice-btn" data-experience="hangout">Hangouts Only</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <button type="button" class="btn btn-glass" data-prev-step="2">&larr; Back</button>
+            <button type="button" class="btn btn-primary" id="show-matches-btn">Find My Perfect Places &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Personalized Results Dashboard -->
+        <section id="results-section" hidden style="margin-top:40px;">
+          <div class="section-head">
+            <div>
+              <span class="section-tag">Rule-Based Recommendation Engine</span>
+              <h2 class="section-title">Your Vibe Matches Are Ready!</h2>
+              <p class="section-subtitle">
+                Ranked transparently by mood alignment, district, budget, and companion fit.
+              </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <label for="results-sort" class="sr-only">Sort recommendations</label>
+              <select id="results-sort" class="field-select" style="width:auto;">
+                <option value="best-match">Sort: Best Match</option>
+                <option value="popularity">Sort: Popularity</option>
+                <option value="budget-asc">Sort: Budget Low to High</option>
+                <option value="distance">Sort: Map Proximity</option>
+              </select>
+              <button type="button" class="btn btn-glass btn-sm" id="edit-vibe-btn">Change Preferences</button>
+            </div>
+          </div>
+
+          <div id="best-match-wrap" style="margin-bottom:32px;"></div>
+
+          <h3 class="section-title" style="font-size:1.45rem;margin-bottom:16px;">Top 5 Recommended Places</h3>
+          <div class="cards-grid" id="top-matches-grid" style="margin-bottom:36px;"></div>
+
+          <h3 class="section-title" style="font-size:1.45rem;margin-bottom:16px;">Food Recommendations</h3>
+          <div class="cards-grid" id="food-matches-grid" style="margin-bottom:36px;"></div>
+
+          <h3 class="section-title" style="font-size:1.45rem;margin-bottom:16px;">Hangout Recommendations</h3>
+          <div class="cards-grid" id="hangout-matches-grid" style="margin-bottom:36px;"></div>
+
+          <h3 class="section-title" style="font-size:1.45rem;margin-bottom:16px;">Budget-Friendly Alternatives</h3>
+          <div class="cards-grid" id="budget-matches-grid" style="margin-bottom:36px;"></div>
+
+          <h3 class="section-title" style="font-size:1.45rem;margin-bottom:16px;">Hidden Gems</h3>
+          <div class="cards-grid" id="gems-matches-grid" style="margin-bottom:36px;"></div>
+
+          <h3 class="section-title" style="font-size:1.45rem;margin-bottom:16px;">Map of Your Matches</h3>
+          <div id="discover-map" class="map-container"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>CRAVINGS LOCKED.</strong>
+        <p class="footer-note">Rule-based JavaScript matching &bull; Tamil Nadu &amp; Kerala</p>
+      </div>
+      <p class="footer-note">Demo/sample listings are clearly badged. Map powered by Leaflet &amp; OpenStreetMap.</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { initSharedChrome, createPlaceCard, openPlaceModal, pickSurprisePlace, showToast } from './js/app.js';
+    import { MOODS, applyMoodTheme } from './js/moods.js';
+    import { populateDistrictSelect } from './js/locations.js';
+    import { generateRecommendations } from './js/recommendations.js';
+    import { initInteractiveMap } from './js/map.js';
+    import { loadAppData, savePreferences } from './js/storage.js';
+
+    initSharedChrome();
+
+    const state = {
+      step: 0,
+      groupMode: false,
+      prefs: {
+        moods: [],
+        state: '',
+        district: '',
+        budget: '500-1000',
+        distance: 'any',
+        companion: 'friends',
+        experience: 'both',
+      },
+    };
+
+    // Load saved preferences or URL ?mood=
+    const saved = loadAppData().preferences;
+    if (saved) state.prefs = { ...state.prefs, ...saved };
+    const urlMood = new URLSearchParams(window.location.search).get('mood');
+    if (urlMood && MOODS.some((m) => m.id === urlMood)) {
+      state.prefs.moods = [urlMood];
+    }
+    if (state.prefs.moods[0]) applyMoodTheme(state.prefs.moods[0]);
+
+    const errorBox = document.getElementById('discover-error');
+    const atmosphereSubtitle = document.getElementById('atmosphere-subtitle');
+    const moodsGrid = document.getElementById('moods-grid');
+    const districtSelect = document.getElementById('district-select');
+    const districtSearch = document.getElementById('district-search');
+    const resultsSection = document.getElementById('results-section');
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.hidden = !msg;
+    }
+
+    function setStep(stepIndex) {
+      state.step = stepIndex;
+      showError('');
+      document.querySelectorAll('[data-step-panel]').forEach((panel) => {
+        panel.hidden = Number(panel.dataset.stepPanel) !== stepIndex;
+      });
+      document.querySelectorAll('[data-step-pill]').forEach((pill) => {
+        pill.classList.toggle('is-active', Number(pill.dataset.stepPill) === stepIndex);
+      });
+    }
+
+    function renderMoodCards() {
+      moodsGrid.innerHTML = '';
+      MOODS.forEach((mood) => {
+        const selected = state.prefs.moods.includes(mood.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `glass-card mood-card aurora-hover ${selected ? 'is-selected' : ''}`;
+        btn.innerHTML = `
+          <span class="mood-emoji">${mood.emoji}</span>
+          <h3 class="mood-title">${mood.title}</h3>
+          <p class="mood-desc">${mood.description}</p>
+          <span class="tag-chip" style="margin-top:auto;">${mood.atmosphere}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (state.groupMode) {
+            if (state.prefs.moods.includes(mood.id)) {
+              state.prefs.moods = state.prefs.moods.filter((id) => id !== mood.id);
+            } else {
+              state.prefs.moods = [...state.prefs.moods, mood.id];
+            }
+          } else {
+            state.prefs.moods = [mood.id];
+          }
+          const primaryMood = state.prefs.moods[0];
+          if (primaryMood) {
+            const applied = applyMoodTheme(primaryMood);
+            if (applied && atmosphereSubtitle) {
+              atmosphereSubtitle.textContent = `Atmosphere active: ${applied.atmosphere} — ${applied.description}`;
+            }
+          }
+          renderMoodCards();
+        });
+        moodsGrid.appendChild(btn);
+      });
+    }
+
+    renderMoodCards();
+    populateDistrictSelect(districtSelect, state.prefs.state, '');
+    if (state.prefs.district) districtSelect.value = state.prefs.district;
+
+    // Group Mode ("Plan With Friends")
+    const groupBtn = document.getElementById('group-mode-toggle');
+    groupBtn.addEventListener('click', () => {
+      state.groupMode = !state.groupMode;
+      groupBtn.setAttribute('aria-pressed', String(state.groupMode));
+      groupBtn.textContent = state.groupMode
+        ? '👯 Plan With Friends: On (Multi-Mood)'
+        : '👯 Plan With Friends: Off';
+      showToast(state.groupMode ? 'Select multiple moods for your group!' : 'Switched to single-mood mode');
+    });
+
+    document.getElementById('step0-next').addEventListener('click', () => {
+      if (state.prefs.moods.length === 0) {
+        showError('Please pick at least one mood card above to continue.');
+        return;
+      }
+      setStep(1);
+    });
+
+    document.querySelectorAll('[data-prev-step]').forEach((btn) => {
+      btn.addEventListener('click', () => setStep(Number(btn.dataset.prevStep)));
+    });
+    document.querySelectorAll('[data-next-step]').forEach((btn) => {
+      btn.addEventListener('click', () => setStep(Number(btn.dataset.nextStep)));
+    });
+
+    // Choice buttons
+    function bindChoiceGroup(selector, key, attr) {
+      document.querySelectorAll(selector).forEach((btn) => {
+        if (btn.dataset[attr] === state.prefs[key]) {
+          btn.classList.add('is-selected');
+        }
+        btn.addEventListener('click', () => {
+          document.querySelectorAll(selector).forEach((b) => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          state.prefs[key] = btn.dataset[attr];
+          if (key === 'state') {
+            populateDistrictSelect(districtSelect, state.prefs.state, districtSearch.value);
+            state.prefs.district = districtSelect.value;
+          }
+        });
+      });
+    }
+
+    bindChoiceGroup('#state-options .choice-btn', 'state', 'state');
+    bindChoiceGroup('#budget-options .choice-btn', 'budget', 'budget');
+    bindChoiceGroup('#distance-options .choice-btn', 'distance', 'distance');
+    bindChoiceGroup('#companion-options .choice-btn', 'companion', 'companion');
+    bindChoiceGroup('#experience-options .choice-btn', 'experience', 'experience');
+
+    districtSearch.addEventListener('input', () => {
+      populateDistrictSelect(districtSelect, state.prefs.state, districtSearch.value);
+    });
+    districtSelect.addEventListener('change', () => {
+      state.prefs.district = districtSelect.value;
+    });
+
+    function renderGrid(containerId, items, showReasons = true) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items || items.length === 0) {
+        container.innerHTML = '<div class="empty-state">No spots in this category yet for your filters.</div>';
+        return;
+      }
+      items.forEach((place) => container.appendChild(createPlaceCard(place, { showReasons })));
+    }
+
+    function renderResults() {
+      const sortBy = document.getElementById('results-sort').value;
+      const results = generateRecommendations(state.prefs, sortBy);
+
+      const bestWrap = document.getElementById('best-match-wrap');
+      bestWrap.innerHTML = '';
+      if (results.bestMatch) {
+        const heading = document.createElement('h3');
+        heading.className = 'section-title';
+        heading.style.cssText = 'font-size:1.45rem;margin-bottom:14px;';
+        heading.textContent = 'Best Match for Your Vibe';
+        bestWrap.appendChild(heading);
+        bestWrap.appendChild(createPlaceCard(results.bestMatch, { showReasons: true }));
+      }
+
+      renderGrid('top-matches-grid', results.topMatches);
+      renderGrid('food-matches-grid', results.foodMatches);
+      renderGrid('hangout-matches-grid', results.hangoutMatches);
+      renderGrid('budget-matches-grid', results.budgetAlternatives);
+      renderGrid('gems-matches-grid', results.hiddenGems);
+
+      resultsSection.hidden = false;
+      resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+      initInteractiveMap('discover-map', results.allSorted.slice(0, 10), (place) => {
+        openPlaceModal(place);
+      });
+    }
+
+    document.getElementById('show-matches-btn').addEventListener('click', () => {
+      if (state.prefs.moods.length === 0) {
+        setStep(0);
+        showError('Please select a mood first.');
+        return;
+      }
+      savePreferences(state.prefs);
+      renderResults();
+    });
+
+    document.getElementById('results-sort').addEventListener('change', renderResults);
+    document.getElementById('edit-vibe-btn').addEventListener('click', () => {
+      setStep(0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('discover-surprise-btn').addEventListener('click', () => {
+      const pick = pickSurprisePlace(state.prefs);
+      openPlaceModal(pick);
+    });
+  </script>
+</body>
+</html>

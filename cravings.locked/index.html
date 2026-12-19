@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="CRAVINGS LOCKED – Mood-based food discovery and hangout platform across Tamil Nadu and Kerala."
+  />
+  <title>CRAVINGS LOCKED – Your Mood. Your Vibe. Your Perfect Place.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-badge" aria-hidden="true">CL</span>
+        <span>CRAVINGS <span class="brand-accent">LOCKED.</span></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Toggle navigation"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link is-active">Home</a></li>
+          <li><a href="discover.html" class="nav-link">Discover</a></li>
+          <li><a href="explore.html" class="nav-link">Explore Places</a></li>
+          <li><a href="food.html" class="nav-link">Food</a></li>
+          <li><a href="hangouts.html" class="nav-link">Hangouts</a></li>
+          <li><a href="favourites.html" class="nav-link">Favourites</a></li>
+        </ul>
+        <span id="nav-mood-pill" class="nav-mood-pill" hidden></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-bg-photo" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="fade-in-up">
+          <div class="hero-eyebrow">
+            <span>Tamil Nadu &amp; Kerala &bull; Mood-First Discovery</span>
+          </div>
+          <h1 class="hero-title">Your Mood Deserves the Perfect Place.</h1>
+          <p class="hero-subtitle">
+            Feeling hungry? Need a peaceful escape? Planning a crazy night with friends? Tell us your vibe. We'll find your place.
+          </p>
+
+          <div class="hero-actions">
+            <a href="discover.html" class="btn btn-primary btn-lg">Discover My Vibe</a>
+            <a href="explore.html" class="btn btn-glass btn-lg">Explore Places</a>
+          </div>
+
+          <form class="hero-search-bar" id="hero-search-form" role="search">
+            <label for="hero-search-input" class="sr-only">Search cities, districts, or cravings</label>
+            <input
+              type="search"
+              id="hero-search-input"
+              placeholder="Search Chennai, Kochi, beaches, biryani, waterfalls..."
+            />
+            <button type="submit" class="btn btn-primary">Find Spot</button>
+          </form>
+        </div>
+
+        <aside class="glass-card floating-moods-panel animate-float" aria-label="Quick Mood Selector">
+          <div>
+            <span class="section-tag">Instant Vibe Check</span>
+            <h2 style="margin:0;font-family:var(--font-display);font-size:1.35rem;">
+              What's your vibe today?
+            </h2>
+          </div>
+          <div class="floating-moods-grid" id="hero-moods-grid"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-glass btn-sm" id="hero-surprise-btn">
+              ✨ Surprise Me
+            </button>
+            <a href="discover.html" class="btn btn-glass btn-sm">All 10 Moods &rarr;</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Vibe of the Day -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">Vibe of the Day</span>
+            <h2 class="section-title">Today’s Featured Escape</h2>
+          </div>
+          <button type="button" class="btn btn-glass" id="home-surprise-btn">
+            🎲 Surprise Me
+          </button>
+        </div>
+        <div id="vibe-of-day-container"></div>
+      </div>
+    </section>
+
+    <!-- Featured Destinations -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">Tamil Nadu &amp; Kerala</span>
+            <h2 class="section-title">Featured Destinations</h2>
+            <p class="section-subtitle">
+              From misty Nilgiri trails and Kanyakumari sunsets to Fort Kochi promenades and Madurai street classics.
+            </p>
+          </div>
+          <a href="explore.html" class="btn btn-glass">View All Places &rarr;</a>
+        </div>
+        <div class="cards-grid" id="home-featured-grid"></div>
+      </div>
+    </section>
+
+    <!-- Mood Spin Wheel -->
+    <section class="section-block">
+      <div class="container">
+        <div class="glass-card wheel-panel">
+          <div class="wheel-ring-wrap">
+            <div class="wheel-pointer" aria-hidden="true"></div>
+            <div class="spin-wheel" id="home-spin-wheel">
+              <div class="spin-wheel-core">SPIN</div>
+            </div>
+          </div>
+          <div>
+            <span class="section-tag">Can’t Decide?</span>
+            <h2 class="section-title" style="margin-bottom:10px;">Mood Spin Wheel</h2>
+            <p class="section-subtitle" style="margin-bottom:18px;">
+              Let fate pick a spot across Tamil Nadu or Kerala. Spin the wheel and unlock a spontaneous recommendation.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <button type="button" class="btn btn-primary" id="home-spin-btn">
+                Spin the Wheel
+              </button>
+              <span id="home-spin-result" style="color:var(--text-secondary);font-weight:600;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>CRAVINGS LOCKED.</strong>
+        <p class="footer-note">Your Mood. Your Vibe. Your Perfect Place. &bull; Tamil Nadu &amp; Kerala</p>
+      </div>
+      <p class="footer-note">
+        Curated sample listings &amp; public landmarks. No fabricated ratings or live API claims.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSharedChrome, createPlaceCard, openPlaceModal, pickSurprisePlace, escapeHtml } from './js/app.js';
+    import { MOODS, applyMoodTheme } from './js/moods.js';
+    import { PLACES_DATA, getVibeOfTheDay } from './js/places-data.js';
+    import { loadAppData, savePreferences } from './js/storage.js';
+
+    initSharedChrome();
+
+    // Hero Search Bar -> Explore
+    const searchForm = document.getElementById('hero-search-form');
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('hero-search-input').value.trim();
+      window.location.href = q ? `explore.html?q=${encodeURIComponent(q)}` : 'explore.html';
+    });
+
+    // Quick Mood Chips
+    const heroMoodsGrid = document.getElementById('hero-moods-grid');
+    MOODS.slice(0, 6).forEach((mood) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-mood-chip';
+      btn.innerHTML = `<span style="font-size:1.35rem;">${mood.emoji}</span><span><strong>${escapeHtml(mood.title)}</strong></span>`;
+      btn.addEventListener('click', () => {
+        applyMoodTheme(mood.id);
+        const data = loadAppData();
+        savePreferences({ ...data.preferences, moods: [mood.id] });
+        window.location.href = `discover.html?mood=${encodeURIComponent(mood.id)}`;
+      });
+      heroMoodsGrid.appendChild(btn);
+    });
+
+    // Vibe of the Day
+    const vibePlace = getVibeOfTheDay();
+    const vibeContainer = document.getElementById('vibe-of-day-container');
+    vibeContainer.innerHTML = `
+      <article class="glass-card vibe-day-card aurora-hover">
+        <img src="${escapeHtml(vibePlace.imageUrl)}" alt="${escapeHtml(vibePlace.name)}" />
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="pill-badge">${escapeHtml(vibePlace.category)}</span>
+            <span class="pill-badge">${escapeHtml(vibePlace.district)}, ${escapeHtml(vibePlace.state)}</span>
+            ${vibePlace.isDemo ? '<span class="pill-badge pill-demo">Demo Listing</span>' : ''}
+          </div>
+          <h3 class="place-title" style="font-size:1.6rem;margin-bottom:10px;">${escapeHtml(vibePlace.name)}</h3>
+          <p class="place-desc" style="margin-bottom:18px;">${escapeHtml(vibePlace.description)}</p>
+          <button type="button" class="btn btn-primary" id="vibe-day-details-btn">Explore This Spot</button>
+        </div>
+      </article>
+    `;
+    document.getElementById('vibe-day-details-btn').addEventListener('click', () => openPlaceModal(vibePlace));
+
+    // Featured Destinations (mix of TN and Kerala)
+    const featuredGrid = document.getElementById('home-featured-grid');
+    const featuredIds = [
+      'tn-marina-beach',
+      'kl-fort-kochi',
+      'tn-ooty-lake',
+      'kl-munnar-tea',
+      'tn-kanyakumari-sunset',
+      'kl-varkala-cliff',
+    ];
+    featuredIds
+      .map((id) => PLACES_DATA.find((p) => p.id === id))
+      .filter(Boolean)
+      .forEach((place) => featuredGrid.appendChild(createPlaceCard(place)));
+
+    // Surprise Me Buttons
+    const handleSurprise = () => {
+      const prefs = loadAppData().preferences;
+      const pick = pickSurprisePlace(prefs);
+      openPlaceModal(pick);
+    };
+    document.getElementById('hero-surprise-btn').addEventListener('click', handleSurprise);
+    document.getElementById('home-surprise-btn').addEventListener('click', handleSurprise);
+
+    // Spin Wheel
+    let wheelAngle = 0;
+    const wheelEl = document.getElementById('home-spin-wheel');
+    const spinBtn = document.getElementById('home-spin-btn');
+    const spinResult = document.getElementById('home-spin-result');
+    spinBtn.addEventListener('click', () => {
+      wheelAngle += 720 + Math.floor(Math.random() * 360);
+      wheelEl.style.transform = `rotate(${wheelAngle}deg)`;
+      spinBtn.disabled = true;
+      spinResult.textContent = 'Spinning for your vibe...';
+      window.setTimeout(() => {
+        const pick = pickSurprisePlace(loadAppData().preferences);
+        spinBtn.disabled = false;
+        spinResult.textContent = `Picked: ${pick.name} (${pick.district})`;
+        openPlaceModal(pick);
+      }, 2400);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="SFIZIO LOCKED. – Find your mood. Lock your spot. Mood-based food & hangout discovery across Tamil Nadu."
+  />
+  <title>SFIZIO LOCKED. – Find your mood. Lock your spot.</title>
+
+  <!-- Editorial Typography: Playfair Display + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/mood-themes.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary Navigation">
+      <a href="#hero" class="brand">
+        <span class="brand-wordmark">SFIZIO <span class="brand-dot">LOCKED.</span></span>
+        <span class="brand-tagline">Find your mood. Lock your spot.</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Toggle navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="#hero" class="nav-link is-active">Home</a></li>
+          <li><a href="#mood-atelier" class="nav-link">Discover</a></li>
+          <li><a href="#editorial-spots" class="nav-link">Food Spots</a></li>
+          <li><a href="#tamil-nadu-edition" class="nav-link">Explore</a></li>
+          <li><a href="#saved-notes" class="nav-link">Favourites</a></li>
+        </ul>
+        <span id="nav-vibe-indicator" class="nav-vibe-indicator" hidden></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Experience -->
+    <section id="hero" class="hero-section">
+      <div class="hero-photo-layer" aria-hidden="true"></div>
+      <div class="hero-organic-glow glow-one" aria-hidden="true"></div>
+      <div class="hero-organic-glow glow-two" aria-hidden="true"></div>
+
+      <!-- Subtle floating food illustrations (decorative, non-obstructive) -->
+      <div class="floating-food-pill pill-top-right float-gentle" aria-hidden="true">
+        ☕ Filter Coffee &bull; Mylapore
+      </div>
+      <div class="floating-food-pill pill-bottom-right float-gentle" aria-hidden="true">
+        🍰 Warm Patisserie &bull; Coimbatore
+      </div>
+
+      <div class="container hero-grid">
+        <div class="reveal-up">
+          <div class="editorial-eyebrow">
+            <span>Tamil Nadu Culinary &amp; Lifestyle Edition</span>
+          </div>
+
+          <h1 class="hero-heading">
+            Tell us your mood. <em>We'll find your flavour.</em>
+          </h1>
+
+          <p class="hero-subtext">
+            From spontaneous cafe dates to comfort-food cravings, discover the perfect spot that feels just right.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#mood-atelier" class="btn btn-primary" id="lock-vibe-cta">
+              LOCK MY VIBE &rarr;
+            </a>
+            <a href="#editorial-spots" class="btn btn-editorial">
+              Explore Food Spots
+            </a>
+          </div>
+
+          <p class="hero-editorial-note">
+            &ldquo;Find your mood. Lock your spot.&rdquo; &mdash; Curated across all 38 districts of Tamil Nadu.
+          </p>
+        </div>
+
+        <aside class="editorial-card hero-aside-card reveal-up" aria-label="Craving of the Day Preview">
+          <img
+            src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80"
+            alt="Artisanal coffee and warm pastry on a moody cafe table"
+          />
+          <span class="section-kicker">Craving of the Day &bull; Sample Editorial</span>
+          <h2 class="taste-title" style="margin-bottom:8px;">Slow Pour &amp; Brioche Mornings</h2>
+          <p class="taste-desc">
+            Warm lighting, quiet corners, and single-origin South Indian roasts—crafted for unhurried conversations.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Dynamic Mood-Based Colour System Preview -->
+    <section id="mood-atelier" class="section-pad">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Dynamic Mood Atelier</span>
+            <h2 class="section-heading">Every Mood Transforms the Room</h2>
+            <p class="section-lead">
+              Select a mood palette below to preview how SFIZIO LOCKED shifts its atmosphere, lighting, and editorial accents.
+            </p>
+          </div>
+          <span class="nav-vibe-indicator" id="active-atmosphere-label"></span>
+        </div>
+
+        <div class="mood-swatch-grid" id="mood-swatch-grid"></div>
+      </div>
+    </section>
+
+    <!-- Editorial Food Spots Preview -->
+    <section id="editorial-spots" class="section-pad">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Curated Taste Notes</span>
+            <h2 class="section-heading">Spots Shaped Around Emotion</h2>
+            <p class="section-lead">
+              Sample editorial previews across Tamil Nadu—full interactive filtering, verified details, and maps arrive in the next phases.
+            </p>
+          </div>
+        </div>
+
+        <div class="editorial-grid">
+          <article class="editorial-card taste-card">
+            <img
+              src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80"
+              alt="Candlelit rooftop dining atmosphere"
+              loading="lazy"
+            />
+            <div class="taste-card-body">
+              <div class="taste-meta">
+                <span>Romantic &bull; Chennai</span>
+                <span>Sample Preview</span>
+              </div>
+              <h3 class="taste-title">Candlelit Rooftop Evenings</h3>
+              <p class="taste-desc">
+                Intimate open-air tables, soft acoustic warmth, and decadent desserts for two.
+              </p>
+            </div>
+          </article>
+
+          <article class="editorial-card taste-card">
+            <img
+              src="https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=80"
+              alt="Crispy South Indian dosa with chutneys"
+              loading="lazy"
+            />
+            <div class="taste-card-body">
+              <div class="taste-meta">
+                <span>Comfort &bull; Madurai</span>
+                <span>Sample Preview</span>
+              </div>
+              <h3 class="taste-title">Midnight Tiffin &amp; Filter Kaapi</h3>
+              <p class="taste-desc">
+                Golden ghee roast, comforting sambar, and brass-tumbler filter coffee after dusk.
+              </p>
+            </div>
+          </article>
+
+          <article class="editorial-card taste-card">
+            <img
+              src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80"
+              alt="Artisanal dessert and pastry plate"
+              loading="lazy"
+            />
+            <div class="taste-card-body">
+              <div class="taste-meta">
+                <span>Happy &bull; Coimbatore</span>
+                <span>Sample Preview</span>
+              </div>
+              <h3 class="taste-title">Sunlit Patisserie &amp; Gelato</h3>
+              <p class="taste-desc">
+                Playful pastries, warm chocolate tarts, and bright corners made for catching up with friends.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tamil Nadu Edition & Favourites Teasers -->
+    <section id="tamil-nadu-edition" class="section-pad" style="padding-top:24px;">
+      <div class="container">
+        <div class="editorial-card" style="padding:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;">
+          <div>
+            <span class="section-kicker">Exclusively Tamil Nadu</span>
+            <h2 class="section-heading" style="font-size:1.75rem;">38 Districts. One Curated Lens.</h2>
+            <p class="section-lead" id="saved-notes">
+              From Chennai’s coastal cafes and Ooty’s misty tea rooms to Madurai’s iconic street flavours—Phase 2 will unlock the interactive mood &amp; district discovery flow.
+            </p>
+          </div>
+          <a href="#mood-atelier" class="btn btn-primary">Preview Mood Themes</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="font-family:var(--font-serif);">SFIZIO LOCKED.</strong>
+        <p class="footer-note">Find your mood. Lock your spot. &bull; Tamil Nadu Edition</p>
+      </div>
+      <p class="footer-note">Phase 1: Brand Identity, Typography, Design System &amp; Homepage</p>
+    </div>
+  </footer>
+
+  <div id="sfizio-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

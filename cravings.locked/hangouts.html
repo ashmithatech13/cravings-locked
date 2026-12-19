@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hangout Discovery across Tamil Nadu and Kerala – CRAVINGS LOCKED." />
+  <title>Hangout Discovery – CRAVINGS LOCKED.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-badge" aria-hidden="true">CL</span>
+        <span>CRAVINGS <span class="brand-accent">LOCKED.</span></span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="discover.html" class="nav-link">Discover</a></li>
+          <li><a href="explore.html" class="nav-link">Explore Places</a></li>
+          <li><a href="food.html" class="nav-link">Food</a></li>
+          <li><a href="hangouts.html" class="nav-link is-active">Hangouts</a></li>
+          <li><a href="favourites.html" class="nav-link">Favourites</a></li>
+        </ul>
+        <span id="nav-mood-pill" class="nav-mood-pill" hidden></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-tag">Hangout Discovery</span>
+        <h1 class="section-title">Beaches, Mist Hills, Waterfalls &amp; Rooftops</h1>
+        <p class="section-subtitle">
+          Explore scenic escapes, adventure trails, gaming zones, and peaceful nature spots across Tamil Nadu and Kerala.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:28px;">
+      <div class="container">
+        <div class="glass-card filter-bar">
+          <div class="field-group">
+            <label for="hangout-search">Search</label>
+            <input type="search" id="hangout-search" class="field-input" placeholder="Beach, waterfall, Munnar, Fort Kochi..." />
+          </div>
+          <div class="field-group">
+            <label for="hangout-category">Category</label>
+            <select id="hangout-category" class="field-select">
+              <option value="">All Hangout Categories</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="hangout-state">State</label>
+            <select id="hangout-state" class="field-select">
+              <option value="">Tamil Nadu &amp; Kerala</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Kerala">Kerala</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="hangout-district">District</label>
+            <select id="hangout-district" class="field-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="hangout-mood">Best For Mood</label>
+            <select id="hangout-mood" class="field-select">
+              <option value="">Any Mood</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="hangout-count" style="margin:0 0 18px;color:var(--text-secondary);"></p>
+        <div class="cards-grid" id="hangout-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><strong>CRAVINGS LOCKED.</strong><p class="footer-note">Hangout Discovery &bull; Tamil Nadu &amp; Kerala</p></div>
+      <p class="footer-note">Click View Details on any hangout to see map links and suited moods.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSharedChrome, createPlaceCard } from './js/app.js';
+    import { PLACES_DATA, HANGOUT_CATEGORIES } from './js/places-data.js';
+    import { MOODS } from './js/moods.js';
+    import { populateDistrictSelect } from './js/locations.js';
+    import { filterPlaces } from './js/filters.js';
+
+    initSharedChrome();
+
+    const categoryEl = document.getElementById('hangout-category');
+    HANGOUT_CATEGORIES.forEach((cat) => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      categoryEl.appendChild(opt);
+    });
+
+    const moodEl = document.getElementById('hangout-mood');
+    MOODS.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `${m.emoji} ${m.title}`;
+      moodEl.appendChild(opt);
+    });
+
+    const stateEl = document.getElementById('hangout-state');
+    const districtEl = document.getElementById('hangout-district');
+    const searchEl = document.getElementById('hangout-search');
+    const grid = document.getElementById('hangout-grid');
+    const countEl = document.getElementById('hangout-count');
+
+    populateDistrictSelect(districtEl, '');
+
+    function render() {
+      const results = filterPlaces(PLACES_DATA, {
+        type: 'hangout',
+        query: searchEl.value,
+        category: categoryEl.value,
+        state: stateEl.value,
+        district: districtEl.value,
+        mood: moodEl.value,
+      });
+
+      countEl.textContent = `Showing ${results.length} hangout spot${results.length === 1 ? '' : 's'}`;
+      grid.innerHTML = '';
+      if (results.length === 0) {
+        grid.innerHTML = '<div class="empty-state">No hangout spots matched these filters. Try widening your search.</div>';
+        return;
+      }
+      results.forEach((place) => grid.appendChild(createPlaceCard(place)));
+    }
+
+    stateEl.addEventListener('change', () => {
+      populateDistrictSelect(districtEl, stateEl.value);
+      render();
+    });
+
+    [searchEl, categoryEl, districtEl, moodEl].forEach((el) => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    render();
+  </script>
+</body>
+</html>
